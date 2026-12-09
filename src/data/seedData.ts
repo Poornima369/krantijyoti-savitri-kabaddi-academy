@@ -113,6 +113,7 @@ export const DEFAULT_ACADEMY_DATA: AcademyDatabase = {
       en: 'Empowering girls through kabaddi, education, and discipline. Operated by Lata Charitable Trust in Manjri Budruk, Pune, Maharashtra.',
       mr: 'कबड्डी, शिक्षण आणि शिस्तीच्या माध्यमातून मुलींचे सक्षमीकरण. लता चॅरिटेबल ट्रस्ट संचलित, मांजरी बुद्रुक, पुणे.',
     },
+    googleSiteVerification: 'XwsFBETgYTqlXUq4MY7SOxJ1DCnIZZ8KXyUAimHM7WU',
     menuVisibility: {
       about: true,
       director: true,

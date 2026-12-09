@@ -121,8 +121,12 @@ export function injectSeoIntoHtml(rawHtml: string, db: AcademyDatabase, req: Req
   const enHref = `${origin}${cleanRoute || '/'}`;
   const mrHref = `${origin}/mr${cleanRoute}`;
   const canonicalHref = meta.lang === 'mr' ? mrHref : enHref;
+  const envToken = process.env.GOOGLE_SITE_VERIFICATION?.trim() || '';
+  const validEnvToken = envToken && !envToken.endsWith('.html') ? envToken : '';
+  const dbToken = db.settings.googleSiteVerification?.trim() || '';
+  const validDbToken = dbToken && !dbToken.endsWith('.html') ? dbToken : '';
   const verificationToken =
-    process.env.GOOGLE_SITE_VERIFICATION?.trim() || db.settings.googleSiteVerification?.trim() || '';
+    validEnvToken || validDbToken || 'XwsFBETgYTqlXUq4MY7SOxJ1DCnIZZ8KXyUAimHM7WU';
 
   let html = rawHtml
     .replace(/<html lang="[^"]*">/, `<html lang="${meta.lang}">`)
@@ -135,6 +139,7 @@ export function injectSeoIntoHtml(rawHtml: string, db: AcademyDatabase, req: Req
       /<meta\s+name="robots"[^>]*content="[^"]*"[^>]*\/?>/i,
       `<meta name="robots" content="${escapeHtmlAttr(meta.robots)}" />`
     )
+    .replace(/\s*<meta\s+name="google-site-verification"[^>]*\/?>/gi, '')
     .replace(
       /<meta\s+property="og:type"[^>]*content="[^"]*"[^>]*\/?>/i,
       `<meta property="og:type" content="${meta.ogType}" />`
