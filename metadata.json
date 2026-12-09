@@ -1,0 +1,6 @@
+{
+  "name": "KrantiJyoti Savitri Women's Kabaddi Academy",
+  "description": "Official bilingual English and Marathi digital platform for KrantiJyoti Savitri Women's Kabaddi Academy, operated by Lata Charitable Trust, Pune — uniting women's kabaddi excellence, education, and cultural heritage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

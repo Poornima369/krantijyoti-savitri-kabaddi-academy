@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme {
+  --color-heritage-green: #172B26;
+  --color-terracotta: #A8492D;
+  --color-antique-gold: #C69B51;
+  --color-warm-ivory: #F4EBDD;
+  --color-charcoal: #242824;
+  --color-muted-sage: #879A8C;
+  --color-ivory-surface: #FAF5EC;
+
+  --font-display: "Cormorant Garamond", "Noto Serif Devanagari", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mr-display: "Noto Serif Devanagari", "Cormorant Garamond", Georgia, serif;
+  --font-mr-sans: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #F4EBDD;
+    color: #242824;
+  }
+
+  html[lang="mr"] {
+    font-family: var(--font-mr-sans);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  html[lang="mr"] h1,
+  html[lang="mr"] h2,
+  html[lang="mr"] h3,
+  html[lang="mr"] h4 {
+    font-family: var(--font-mr-display);
+    line-height: 1.38;
+  }
+
+  html[lang="mr"] p,
+  html[lang="mr"] li,
+  html[lang="mr"] label,
+  html[lang="mr"] input,
+  html[lang="mr"] textarea,
+  html[lang="mr"] select {
+    line-height: 1.78;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle heritage divider rule */
+.heritage-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(198, 155, 81, 0.45) 20%, rgba(198, 155, 81, 0.45) 80%, transparent 100%);
+}
+
+/* 3D Depth Perspective Helpers */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.card-3d-shadow {
+  box-shadow:
+    0 18px 40px -22px rgba(23, 43, 38, 0.28),
+    0 4px 12px -4px rgba(198, 155, 81, 0.16);
+}
+
+/* Continuous Horizontal Achievement Stripe */
+@keyframes kj-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.kj-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: kj-marquee-scroll 38s linear infinite;
+  will-change: transform;
+}
+
+.kj-marquee-wrapper:hover .kj-marquee-track,
+.kj-marquee-wrapper:focus-within .kj-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kj-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+}

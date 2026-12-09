@@ -1,0 +1,225 @@
+/*
+Theme Name: KrantiJyoti Savitri Women's Kabaddi Academy
+Theme URI: https://krantijyotikabaddiacademy.in/
+Author: Lata Charitable Trust, Pune
+Description: Bilingual (English & Marathi) heritage sports and education theme for KrantiJyoti Savitri Women's Kabaddi Academy, Pune. Compatible with Elementor and Polylang.
+Version: 1.0.0
+Requires at least: 6.2
+Tested up to: 6.7
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: krantijyoti-savitri
+*/
+
+:root {
+  --kj-green: #172B26;
+  --kj-terracotta: #A8492D;
+  --kj-gold: #C69B51;
+  --kj-ivory: #F4EBDD;
+  --kj-ivory-card: #FAF5EC;
+  --kj-charcoal: #242824;
+  --kj-sage: #879A8C;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--kj-ivory);
+  color: var(--kj-charcoal);
+  font-family: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  line-height: 1.65;
+}
+
+html[lang^="mr"] body {
+  font-family: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.78;
+}
+
+h1, h2, h3, h4 {
+  font-family: "Cormorant Garamond", "Noto Serif Devanagari", Georgia, serif;
+  color: var(--kj-green);
+  margin-top: 0;
+}
+
+html[lang^="mr"] h1,
+html[lang^="mr"] h2,
+html[lang^="mr"] h3,
+html[lang^="mr"] h4 {
+  font-family: "Noto Serif Devanagari", "Cormorant Garamond", Georgia, serif;
+  line-height: 1.38;
+}
+
+.kj-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.kj-header {
+  background: var(--kj-green);
+  color: var(--kj-ivory);
+  border-bottom: 1px solid rgba(198, 155, 81, 0.3);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.kj-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 4.5rem;
+}
+
+.kj-nav {
+  display: flex;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.kj-nav a {
+  color: var(--kj-ivory);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.kj-nav a:hover {
+  color: var(--kj-gold);
+}
+
+.kj-btn-gold {
+  display: inline-block;
+  background: var(--kj-gold);
+  color: var(--kj-green);
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.375rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.kj-hero-dark {
+  background: var(--kj-green);
+  color: var(--kj-ivory);
+  padding: 4.5rem 0;
+}
+
+.kj-hero-dark h1 {
+  color: var(--kj-ivory);
+  font-size: clamp(2.1rem, 4vw, 3.5rem);
+}
+
+.kj-eyebrow {
+  color: var(--kj-gold);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-weight: 600;
+}
+
+.kj-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.kj-card {
+  background: var(--kj-ivory-card);
+  border: 1px solid rgba(23, 43, 38, 0.14);
+  border-radius: 0.75rem;
+  padding: 1.75rem;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  transform-style: preserve-3d;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kj-card:hover {
+    transform: perspective(1200px) rotateX(1.8deg) rotateY(-1.8deg) translate3d(0, -4px, 10px);
+    box-shadow: 0 20px 38px -18px rgba(23, 43, 38, 0.35);
+  }
+}
+
+.kj-marquee-band {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  background: #172B26;
+  border-top: 1px solid rgba(198, 155, 81, 0.35);
+  border-bottom: 1px solid rgba(198, 155, 81, 0.35);
+  padding: 0.85rem 0;
+  color: #F4EBDD;
+}
+
+.kj-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  width: max-content;
+  animation: kj-marquee-scroll 38s linear infinite;
+}
+
+.kj-marquee-band:hover .kj-marquee-track,
+.kj-marquee-band:focus-within .kj-marquee-track {
+  animation-play-state: paused;
+}
+
+.kj-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  white-space: nowrap;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.kj-marquee-dot {
+  color: #C69B51;
+}
+
+@keyframes kj-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kj-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+    padding: 0 1rem;
+  }
+  .kj-card:hover {
+    transform: none;
+  }
+}
+
+.kj-footer {
+  background: var(--kj-green);
+  color: var(--kj-ivory);
+  border-top: 1px solid rgba(198, 155, 81, 0.3);
+  padding: 3.5rem 0 2rem;
+}
+
+@media (max-width: 900px) {
+  .kj-schedule-grid {
+    grid-template-columns: 1fr;
+  }
+  .kj-nav {
+    display: none;
+  }
+}
