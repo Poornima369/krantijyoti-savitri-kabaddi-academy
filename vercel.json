@@ -1,11 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "npm run build",
+  "buildCommand": "vite build && mv dist/index.html dist/_template.html",
   "outputDirectory": "dist",
   "functions": {
     "api/index.ts": {
-      "includeFiles": "{dist/index.html,wordpress-package/**}"
+      "includeFiles": "{dist/_template.html,wordpress-package/**}"
     }
   },
   "headers": [

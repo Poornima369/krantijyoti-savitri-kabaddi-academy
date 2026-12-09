@@ -4,7 +4,6 @@ import path from 'node:path';
 import dotenv from 'dotenv';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import nodemailer from 'nodemailer';
-import { askAcademyAssistant, type AssistantMessage } from './assistant.ts';
 import { renderRobotsTxt, renderSitemapXml } from './seo.ts';
 import {
   cleanText,
@@ -371,74 +370,6 @@ export function createAcademyApp(): Express {
       gallery: db.gallery,
       faqs: db.faqs,
     });
-  });
-
-  // Bilingual "Need Help" AI Assistant powered by server-side Gemini 4 Hydrogen
-  app.post('/api/assistant', async (req: Request, res: Response) => {
-    const clientIp = req.ip || 'unknown';
-    if (!checkRateLimit(`assistant:${clientIp}`, 40, 10 * 60 * 1000)) {
-      res.status(429).json({
-        error: 'Too many assistant questions from this connection. Please wait a moment and try again.',
-      });
-      return;
-    }
-
-    const body = (req.body ?? {}) as Record<string, unknown>;
-    const message = cleanText(body.message, 1200);
-    const activeLang = body.lang === 'mr' ? 'mr' : 'en';
-    const rawHistory = Array.isArray(body.history) ? body.history : [];
-    const history: AssistantMessage[] = rawHistory
-      .slice(-8)
-      .map((item) => {
-        const rec = (item ?? {}) as Record<string, unknown>;
-        return {
-          role: rec.role === 'assistant' ? ('assistant' as const) : ('user' as const),
-          text: cleanText(rec.text, 1000),
-        };
-      })
-      .filter((m) => m.text.length > 0);
-
-    if (message.length < 2) {
-      res.status(400).json({ error: 'Please enter a question for the Academy Assistant.' });
-      return;
-    }
-
-    try {
-      const db = readDatabase();
-      const result = await askAcademyAssistant(db, message, history, activeLang);
-      res.json(result);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to reach assistant.';
-      if (msg === 'GEMINI_API_KEY_MISSING') {
-        res.status(503).json({
-          error:
-            'Assistant service key is not configured in Settings -> Secrets yet. You can still browse all pages or call +91 84214 58383.',
-        });
-        return;
-      }
-      if (msg.includes('403') || msg.includes('PERMISSION_DENIED') || msg.includes('API_KEY_INVALID')) {
-        res.status(403).json({
-          error: 'Assistant API key permission check failed. Please verify the key in Settings -> Secrets.',
-        });
-        return;
-      }
-      if (msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED')) {
-        res.status(429).json({
-          error: 'Assistant is temporarily busy due to high request volume. Please try again shortly.',
-        });
-        return;
-      }
-      if (msg.includes('503') || msg.includes('UNAVAILABLE')) {
-        res.status(503).json({
-          error: 'Assistant AI service is experiencing temporary high demand. Please retry in a few seconds.',
-        });
-        return;
-      }
-      console.error('Assistant error:', err);
-      res.status(502).json({
-        error: 'Assistant encountered an issue answering right now. Please try again in a moment.',
-      });
-    }
   });
 
   // Public enquiry submission with honeypot, validation, rate limiting, and email dispatch

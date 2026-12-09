@@ -100,6 +100,7 @@ export function renderSitemapXml(db: AcademyDatabase, req: Request): string {
 
 export function findBuiltIndexHtmlPath(): string | null {
   const candidates = [
+    path.resolve(process.cwd(), 'dist', '_template.html'),
     path.resolve(process.cwd(), 'dist', 'index.html'),
     path.resolve(process.cwd(), 'index.html'),
   ];

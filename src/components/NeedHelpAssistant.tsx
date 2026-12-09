@@ -1,20 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, MessageSquare, RotateCcw, Send, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, MessageSquare, Phone, RotateCcw, Send, Sparkles, X } from 'lucide-react';
 import { useAcademy } from '../context/AcademyContext';
 import { GENUINE_CREST_IMAGE } from '../data/seedData';
-
-interface SuggestedRoute {
-  path: string;
-  labelEn: string;
-  labelMr: string;
-}
+import { answerAcademyQuestion, type SuggestedRoute } from '../lib/academyHelpGuide';
 
 interface ChatItem {
   id: string;
   role: 'user' | 'assistant';
   text: string;
   suggestedRoutes?: SuggestedRoute[];
-  isError?: boolean;
 }
 
 const STARTER_PROMPTS = {
@@ -24,21 +18,22 @@ const STARTER_PROMPTS = {
     'Is coaching free of cost?',
     'How to donate via UPI / Bank?',
     'Who is the Director?',
+    'Address & phone numbers',
   ],
   mr: [
     'निवड चाचणीत मुली कशा सहभागी होऊ शकतात?',
     'दैनंदिन सराव वेळा कोणत्या आहेत?',
     'अकॅडमीचे प्रशिक्षण मोफत आहे का?',
-    'UPI द्वारे देणगी कशी द्यावी?',
+    'UPI / बँक द्वारे देणगी कशी द्यावी?',
     'संचालिका वृषाली झगडे यांच्याबद्दल सांगा',
+    'पत्ता आणि संपर्क क्रमांक',
   ],
 };
 
 export function NeedHelpAssistant() {
-  const { lang, routePath, apiFetch, navigate } = useAcademy();
+  const { lang, routePath, siteData, navigate } = useAcademy();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatItem[]>([]);
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -54,92 +49,38 @@ export function NeedHelpAssistant() {
       scrollEndRef.current?.scrollIntoView({ behavior: 'smooth' });
       window.setTimeout(() => inputRef.current?.focus(), 80);
     }
-  }, [open, messages.length, loading]);
+  }, [open, messages.length]);
 
   if (isDashboard) {
     return null;
   }
 
-  const sendQuestion = async (questionText: string) => {
+  const sendQuestion = (questionText: string) => {
     const trimmed = questionText.trim();
-    if (!trimmed || loading) return;
+    if (!trimmed) return;
 
+    const now = Date.now();
     const userMsg: ChatItem = {
-      id: `u-${Date.now()}`,
+      id: `u-${now}`,
       role: 'user',
       text: trimmed,
     };
 
-    const historyForApi = messages
-      .filter((m) => !m.isError)
-      .slice(-8)
-      .map((m) => ({ role: m.role, text: m.text }));
+    const result = answerAcademyQuestion(siteData, trimmed, lang);
+    const guideMsg: ChatItem = {
+      id: `a-${now + 1}`,
+      role: 'assistant',
+      text: result.reply,
+      suggestedRoutes: result.suggestedRoutes,
+    };
 
-    setMessages((prev) => [...prev, userMsg]);
+    setMessages((prev) => [...prev, userMsg, guideMsg]);
     setInput('');
-    setLoading(true);
-
-    try {
-      const res = await apiFetch('/api/assistant', {
-        method: 'POST',
-        body: JSON.stringify({
-          message: trimmed,
-          history: historyForApi,
-          lang,
-        }),
-      });
-      const json = (await res.json()) as {
-        reply?: string;
-        suggestedRoutes?: SuggestedRoute[];
-        error?: string;
-      };
-      if (!res.ok || !json.reply) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `e-${Date.now()}`,
-            role: 'assistant',
-            text:
-              json.error ||
-              (lang === 'mr'
-                ? 'सध्या उत्तर मिळण्यात अडचण आली. कृपया पुन्हा प्रयत्न करा.'
-                : 'Unable to fetch an answer right now. Please try again.'),
-            isError: true,
-          },
-        ]);
-        return;
-      }
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-${Date.now()}`,
-          role: 'assistant',
-          text: json.reply!,
-          suggestedRoutes: Array.isArray(json.suggestedRoutes) ? json.suggestedRoutes : [],
-        },
-      ]);
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `e-${Date.now()}`,
-          role: 'assistant',
-          text:
-            lang === 'mr'
-              ? 'नेटवर्क त्रुटी आली. कृपया पुन्हा प्रयत्न करा किंवा +91 84214 58383 वर संपर्क साधा.'
-              : 'Connection error while contacting assistant. Please try again or call +91 84214 58383.',
-          isError: true,
-        },
-      ]);
-    } finally {
-      setLoading(false);
-    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    void sendQuestion(input);
+    sendQuestion(input);
   };
 
   const handleRouteClick = (path: string) => {
@@ -147,12 +88,14 @@ export function NeedHelpAssistant() {
     setOpen(false);
   };
 
+  const primaryPhone = siteData.settings.phones[0] || '+91 84214 58383';
+
   return (
     <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
       {open && (
         <div
           role="dialog"
-          aria-label={lang === 'mr' ? 'अकॅडमी मदत सहाय्यक' : 'Academy Need Help Assistant'}
+          aria-label={lang === 'mr' ? 'अकॅडमी मदत केंद्र' : 'Academy Need Help Guide'}
           className="mb-3 w-[calc(100vw-2rem)] sm:w-[400px] max-h-[75vh] flex flex-col rounded-xl bg-[#FAF5EC] border border-[#C69B51]/70 shadow-2xl overflow-hidden"
         >
           {/* Header */}
@@ -165,7 +108,7 @@ export function NeedHelpAssistant() {
               />
               <div className="min-w-0">
                 <p className="font-display text-lg font-semibold leading-tight text-[#F4EBDD] truncate">
-                  {lang === 'mr' ? 'मदत हवी आहे? · सहाय्यक' : 'Need Help? · Academy Guide'}
+                  {lang === 'mr' ? 'मदत हवी आहे? · अकॅडमी मार्गदर्शक' : 'Need Help? · Academy Guide'}
                 </p>
                 <p className="text-[11px] text-[#C69B51] truncate">
                   English & मराठी · Lata Charitable Trust
@@ -187,7 +130,7 @@ export function NeedHelpAssistant() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label={lang === 'mr' ? 'सहाय्यक बंद करा' : 'Close assistant'}
+                aria-label={lang === 'mr' ? 'मदत केंद्र बंद करा' : 'Close help guide'}
                 className="p-1.5 rounded-md text-[#F4EBDD]/75 hover:text-[#C69B51] hover:bg-white/10 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -212,19 +155,28 @@ export function NeedHelpAssistant() {
                   ? 'प्रवेश, मोफत कबड्डी प्रशिक्षण, दैनंदिन वेळापत्रक, शालेय शिक्षण, संचालिका सौ. वृषाली झगडे, किंवा देणगीबद्दल विचारू शकता.'
                   : 'Ask about free girls kabaddi trials, daily ground timings, schooling support, Director Mrs. Vrushali Zhagade, contact numbers, or donations.'}
               </p>
+              <a
+                href={`tel:${primaryPhone.replace(/\s+/g, '')}`}
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#172B26] hover:text-[#A8492D]"
+              >
+                <Phone className="w-3 h-3 text-[#A8492D]" />
+                <span>
+                  {lang === 'mr' ? `थेट कॉल करा: ${primaryPhone}` : `Call directly: ${primaryPhone}`}
+                </span>
+              </a>
             </div>
 
             {messages.length === 0 && (
               <div className="space-y-1.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#879A8C]">
-                  {lang === 'mr' ? 'झटपट प्रश्न निवडा:' : 'Suggested Questions:'}
+                  {lang === 'mr' ? 'झटपट प्रश्न निवडा:' : 'Quick Topics:'}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {STARTER_PROMPTS[lang].map((q) => (
                     <button
                       key={q}
                       type="button"
-                      onClick={() => void sendQuestion(q)}
+                      onClick={() => sendQuestion(q)}
                       className="text-left text-xs px-3 py-1.5 rounded-md bg-white border border-[#172B26]/15 text-[#172B26] hover:border-[#C69B51] hover:bg-[#F4EBDD]/60 transition-colors cursor-pointer"
                     >
                       {q}
@@ -245,9 +197,7 @@ export function NeedHelpAssistant() {
                   className={`max-w-[88%] rounded-lg px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
                     item.role === 'user'
                       ? 'bg-[#172B26] text-[#F4EBDD]'
-                      : item.isError
-                        ? 'bg-[#A8492D]/10 border border-[#A8492D]/35 text-[#A8492D]'
-                        : 'bg-white border border-[#172B26]/12 text-[#242824]'
+                      : 'bg-white border border-[#172B26]/12 text-[#242824]'
                   }`}
                 >
                   {item.text}
@@ -272,13 +222,6 @@ export function NeedHelpAssistant() {
               </div>
             ))}
 
-            {loading && (
-              <div className="flex items-start">
-                <div className="px-3.5 py-2 rounded-lg bg-white border border-[#172B26]/12 text-xs text-[#879A8C]">
-                  {lang === 'mr' ? 'माहिती तपासत आहे...' : 'Checking academy details...'}
-                </div>
-              </div>
-            )}
             <div ref={scrollEndRef} />
           </div>
 
@@ -301,7 +244,7 @@ export function NeedHelpAssistant() {
             />
             <button
               type="submit"
-              disabled={loading || !input.trim()}
+              disabled={!input.trim()}
               aria-label={lang === 'mr' ? 'प्रश्न पाठवा' : 'Send question'}
               className="p-2.5 rounded-md bg-[#172B26] text-[#F4EBDD] hover:bg-[#243d36] disabled:opacity-50 cursor-pointer shrink-0"
             >

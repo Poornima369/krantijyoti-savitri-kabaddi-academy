@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /academy-dashboard/
-Disallow: /editor-portal/
-Disallow: /editor-dashboard/
-Disallow: /api/
-
-Sitemap: /sitemap.xml
